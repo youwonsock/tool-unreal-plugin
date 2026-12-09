@@ -96,7 +96,7 @@ Unreal이 설치되어 있지 않아 Editor 타깃 빌드와 아래 Automation �
 - API·런타임·두 플러그인 버전은 `2.0.0`입니다. 현재 등록 도구는 CubeShot 8개·FBX 7개입니다. 독립 PNG는 기본 `overwrite=false`이며 기존 PNG 교체에는 명시적인 true가 필요합니다.
 - provider별 MCP 설정 병합, 이전 도구 목록 추정, manifest 기본 버전 추정, capabilities 객체 변환, 이전 작업 응답 envelope/state 이름 변환을 제거했습니다. 현재 생성 상태에는 API 버전을 명시합니다. 이전 개별 서버 테이블은 자동 변경하지 않으며, 통합 설정·상태의 재구성에는 명시적인 `--replace-owned-config`가 필요합니다.
 - `MCP/sync_runtime.py`, `cubeshot_common.py`, CLI의 이전 `run_calls`/`default_project` 어댑터, 인자만 담는 export 예제를 제거했습니다. 테스트는 `Scripts/sync_runtime.py`를 직접 가져옵니다. 새로운 요청 예제는 `examples/job-start.json`입니다.
-- Haven/AssetImportProject 출력 경로 이관과 전용 테스트 접근자를 제거했습니다. 현재 FBX 설정만 읽으며 읽기 과정에서 설정을 저장하지 않습니다. 현재 설정 조회 테스트로 대체했습니다.
+- 이전 작업 프로젝트 설정의 출력 경로 이관과 전용 테스트 접근자를 제거했습니다. 현재 FBX 설정만 읽으며 읽기 과정에서 설정을 저장하지 않습니다. 현재 설정 조회 테스트로 대체했습니다.
 - 완료 시각을 파일 수정 시각에서 생성하는 기록 보정을 제거했습니다. 현재 필드·완료 시각·실행 모드가 맞지 않는 기록은 진단으로 남기고 원문을 보존합니다. 이전 변환 메타데이터도 지원하지 않습니다. 보존·정리 단계에서 다시 읽고 검사하는 보호는 유지합니다.
 - 미사용 UI/촬영 wrapper와 FBX 대화상자 wrapper, ViewModel의 별도 revision·변경 종류·실행 허용 상태와 중복 초기값을 제거했습니다. ViewModel은 표시 검증을 수행하며 실행 판단과 미리보기 예약 번호는 기존 controller/Slate 경로를 사용합니다. runner의 snapshot revision 제공은 필수 계약으로 바꿨습니다.
 - API 1.x의 `tool-spec.json`/`TOOL_REFERENCE.md` 캡처를 제거했습니다. 실제 API 2.0 Editor catalogue가 생긴 뒤 다시 생성해야 합니다. 문서 생성기는 manifest에 없는 provider 도구가 섞인 구형 catalogue를 거부합니다.

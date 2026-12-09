@@ -4,15 +4,15 @@ CubeShot과 FBX_Exporter는 C++ 도구를 각 플러그인에서 등록하고 UE
 
 지원 기준: **UE 5.8 / Win64 Editor / Python 3.11 이상**. C++ 바이너리는 대상 엔진으로 빌드해야 합니다. 설치와 `--help`는 표준 라이브러리만 사용하며 실제 Python 호출은 `requirements.txt`의 MCP SDK가 필요합니다.
 
-기존 1.1의 실제 출력·실패 복구·UI·독립 배포 결과는 [역사 검증 기록](VALIDATION.md)에 있습니다. 1.2 검증은 프로젝트 `Saved/UnrealTools/V12`의 요구사항·문제 목록·실행 보고서로 별도 관리합니다.
+이 문서는 두 플러그인에 공통인 설치·설정·호출 규칙을 다룹니다. 플러그인별 도구 목록과 옵션은 [CubeShot MCP 도구](../Unreal_CubeShot/MCP/README.md)와 [FBX_Exporter MCP 도구](../Unreal_FBX_Exporter/MCP/README.md)에 있습니다. 무엇을 실행해 확인했는지는 [루트 README의 검증 상태](../README.md#검증-상태)에, 버전별 변경은 [CHANGELOG](../CHANGELOG.md)에 적었습니다.
 
 ## 설치
 
 Editor를 닫고 프로젝트 루트에서 실행합니다. 외부 공용 플러그인 폴더에서는 `--project`로 대상 `.uproject` 전체 경로를 지정합니다.
 
 ```powershell
-python tool-unreal-plugin/MCP/setup_mcp.py --project Haven.uproject --dry-run
-python tool-unreal-plugin/MCP/setup_mcp.py --project Haven.uproject
+python tool-unreal-plugin/MCP/setup_mcp.py --project <프로젝트>.uproject --dry-run
+python tool-unreal-plugin/MCP/setup_mcp.py --project <프로젝트>.uproject
 python -m pip install -r tool-unreal-plugin/MCP/requirements.txt
 ```
 
@@ -24,7 +24,7 @@ python -m pip install -r tool-unreal-plugin/MCP/requirements.txt
 | FBX_Exporter | `unreal_tools` | 7 |
 | 둘 다 | `unreal_tools` | 15 |
 
-다른 MCP 클라이언트는 출력된 `MCP_URL`을 Streamable HTTP 주소로 등록합니다. 전용 설정 생성은 Codex만 지원합니다. 허용 목록은 클라이언트의 제한이며 UE 서버의 엔진 도구 등록을 바꾸지 않습니다.
+기본 주소는 `http://127.0.0.1:8000/mcp`이며 `--port`와 `--url-path`로 바꿉니다. 다른 MCP 클라이언트는 출력된 `MCP_URL`을 Streamable HTTP 주소로 등록합니다. 전용 설정 생성은 Codex만 지원합니다. 허용 목록은 클라이언트의 제한이며 UE 서버의 엔진 도구 등록을 바꾸지 않습니다.
 
 ## 설정과 재로딩
 
@@ -55,7 +55,7 @@ python tool-unreal-plugin/MCP/call_mcp.py --batch-file batch.json
 
 전체 배치의 허용 목록을 먼저 검사하고 관련 플러그인 **모두**의 status 응답에 있는 `.uproject` 전체 경로를 확인한 후 실행합니다. `--url`을 지정해도 확인을 생략하지 않습니다. 주소는 로컬 HTTP만 지원합니다. 같은 이름의 다른 프로젝트와 잘못된 포트 연결도 차단합니다.
 
-플러그인 내부 `MCP/call_mcp.py`는 자기 도구만 조회·호출합니다. 루트 CLI의 인자 생략은 목록 조회, 개별 CLI의 인자 생략은 해당 status 호출입니다. 구형 Python 호출 어댑터와 `default_project` 인자는 제거했으며 CLI의 `--project`로 대상을 지정합니다.
+플러그인 내부 `MCP/call_mcp.py`는 자기 도구만 조회·호출합니다. 루트 CLI의 인자 생략은 목록 조회, 개별 CLI의 인자 생략은 해당 status 호출입니다. 대상 프로젝트는 CLI의 `--project`로 지정합니다.
 
 | 진입점 | 대상 프로젝트의 기록 경로 |
 | --- | --- |
@@ -103,13 +103,13 @@ python tool-unreal-plugin/MCP/call_mcp.py cubeshot_job_status --arguments '{"job
 
 `--wait`는 단일 `job_start/job_status`만 지원하며 동기 도구·배치에는 사용할 수 없습니다. 기본 전체 대기는 1800초, 폴링 간격은 1초이며 `--wait-timeout`과 `--poll-interval`로 바꿉니다. 개별 HTTP 호출 제한은 프로젝트 설정의 `tool_timeout_sec`입니다. 새 연결마다 프로젝트 전체 경로·API·capabilities를 확인합니다. 일시적 조회 연결 실패는 전체 기한 안에서 재시도합니다. 프로젝트나 capabilities가 바뀌면 중단합니다.
 
-종료 코드는 작업의 `state=succeeded`만 0입니다. failed/cancelled/interrupted·조회 실패·전체 대기 만료는 1입니다. 대기 만료·연결 단절은 작업 취소나 재제출을 의미하지 않으며 ID를 보존합니다. GPU·FBX 네이티브 호출 중에는 상태 응답과 취소 적용이 지연될 수 있습니다. 취소 요청 수용과 실제 취소 완료를 구분합니다.
+작업 상태는 queued/running/succeeded/failed/cancelled/interrupted이고, 실행되지 않은 후속 대상은 skipped로 표시합니다. 종료 코드는 작업의 `state=succeeded`만 0입니다. failed/cancelled/interrupted·조회 실패·전체 대기 만료는 1입니다. 대기 만료·연결 단절은 작업 취소나 재제출을 의미하지 않으며 ID를 보존합니다. GPU·FBX 네이티브 호출 중에는 상태 응답과 취소 적용이 지연될 수 있습니다. 취소 요청 수용과 실제 취소 완료를 구분합니다.
 
 `acknowledge_recovery`는 기록된 복구 경로를 사용자가 확인한 뒤 출력의 재사용 차단을 해제하는 동작입니다. **파일을 복원하거나 삭제하지 않습니다.** CubeShot의 dirty 출력 패키지는 먼저 해결해야 합니다. 재시작 후 interrupted 작업을 자동 재실행하지 않습니다.
 
 모든 연결은 현재 Editor의 API 2.x 버전과 capabilities 배열을 검사합니다. API 버전 누락·1.x·다른 major 버전은 status/목록 조회에서도 거부합니다. manifest에 API·최소 런타임·job 역할을 명시해야 하며 이전 버전 기본값을 추정하지 않습니다. 오래된 Python 런타임이 이미 로드된 경우 새 프로세스에서 다시 시작합니다.
 
-## 공통 코드 배포와 검증
+## 공통 코드 배포와 테스트
 
 공통 Python 코드는 이 폴더의 `unreal_tools_mcp/`, `setup_mcp.py`, `call_mcp.py`, `requirements.txt`에서 수정합니다. 하위 패키지와 런타임 데이터도 재귀 동기화합니다. 공통 C++ 코드의 원본은 저장소 `Shared/Native/`이며 `.h/.inl`을 각 `.uplugin`의 Editor 모듈 `Source/<모듈>/Private`에 포함합니다. 플러그인 내부 배포본을 직접 수정하지 않습니다. Python 캐시·가상환경은 동기화하지 않습니다.
 
@@ -119,9 +119,9 @@ python tool-unreal-plugin/Scripts/sync_runtime.py --check
 python -m unittest discover -s tool-unreal-plugin/MCP/tests -v
 ```
 
-각 `MCP/manifest.json`은 schema 1의 식별자·status·tools와 필수 `api_version`, `minimum_runtime_version`, `capabilities`, `job_tools`를 선언합니다. `job_tools`에는 start/status/control이 모두 필요합니다. 이전 `compatible_tool_sets`는 제거했습니다. status는 `structuredContent.success=true`, 절대 `project_file`, API 버전과 capabilities 배열을 제공합니다.
+각 `MCP/manifest.json`은 schema 1의 식별자·status·tools와 필수 `api_version`, `minimum_runtime_version`, `capabilities`, `job_tools`를 선언합니다. `job_tools`에는 start/status/control이 모두 필요합니다. status는 `structuredContent.success=true`, 절대 `project_file`, API 버전과 capabilities 배열을 제공합니다.
 
-`Config/FilterPlugin.ini`는 MCP 명세·런타임·의존성·문서를 UAT `BuildPlugin` 패키지에 포함하고 Python 캐시·가상환경을 제외합니다. 패키지를 단독 프로젝트에 설치해 상위 MCP 폴더 없이 실행하고, 엔진 Cube의 6면 촬영·PNG 저장과 FBX 추출을 검증합니다.
+`Config/FilterPlugin.ini`는 MCP 명세·런타임·의존성·문서를 UAT `BuildPlugin` 패키지에 포함하고 Python 캐시·가상환경을 제외합니다. 독립 패키지를 확인할 때는 패키지를 단독 프로젝트에 설치해 상위 MCP 폴더 없이 실행하고, 엔진 Cube의 6면 촬영·PNG 저장과 FBX 추출을 해 봅니다.
 
 ## 실제 schema와 문서 검사
 
@@ -132,7 +132,7 @@ python tool-unreal-plugin/MCP/generate_tool_docs.py --catalog-file Saved/UnrealT
 python tool-unreal-plugin/MCP/generate_tool_docs.py --catalog-file Saved/UnrealTools/tools-list.json --check
 ```
 
-플러그인마다 `MCP/tool-spec.json`과 `MCP/TOOL_REFERENCE.md`를 생성합니다. `--check`는 schema·설명·문서의 차이를 검출하며 파일을 수정하지 않습니다. manifest나 C++ 문자열에서 실제 catalogue를 추정하지 않습니다. 도구가 누락되거나 예제가 schema와 맞지 않으면 문서를 갱신하기 전에 실패합니다. 이전 API의 캡처 파일은 제거했으며 현재 Editor의 실제 catalogue로 다시 생성해야 합니다. 구형 도구가 섞인 catalogue는 현재 명세로 게시할 수 없습니다.
+플러그인마다 `MCP/tool-spec.json`과 `MCP/TOOL_REFERENCE.md`를 생성합니다. `--check`는 schema·설명·문서의 차이를 검출하며 파일을 수정하지 않습니다. manifest나 C++ 문자열에서 실제 catalogue를 추정하지 않습니다. 도구가 누락되거나 예제가 schema와 맞지 않으면 문서를 갱신하기 전에 실패합니다. 2.0.0용 파일은 아직 만들지 않았으며, 2.0.0 Editor의 실제 catalogue로 생성해야 합니다. 구형 도구가 섞인 catalogue로는 문서를 만들 수 없습니다.
 
 SDK의 `Session termination failed: 202` 메시지는 UE의 세션 종료 DELETE 응답 차이로 발생할 수 있습니다. 성공 여부는 도구의 `isError`, `structuredContent.success`, 종료 코드와 출력 파일로 판단합니다.
 
