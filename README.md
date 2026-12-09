@@ -7,7 +7,7 @@ Unreal Engine 5.8 Editor에서 Static Mesh를 다루는 Editor 플러그인 두 
 | [CubeShot](Unreal_CubeShot/README.md) | Static Mesh를 앞·뒤·좌·우·위·아래 여섯 방향에서 촬영해 Texture2D 에셋으로 저장합니다. 고른 방향은 PNG로도 내보냅니다. |
 | [FBX_Exporter](Unreal_FBX_Exporter/README.md) | Static Mesh를 FBX와 PBR 텍스처 세트(PNG)로 내보내 Unity 같은 외부 툴에서 쓸 수 있게 합니다. |
 
-두 플러그인의 버전은 2.0.0입니다. 무엇을 실행해 확인했고 무엇을 확인하지 못했는지는 [검증 상태](#검증-상태)에, 버전별 변경은 [CHANGELOG.md](CHANGELOG.md)에 적었습니다.
+두 플러그인의 버전은 2.0.0입니다. **2.0.0 코드는 아직 Unreal Editor에서 빌드하거나 실행하지 않았습니다.** Editor에서 실행한 기록은 1.2.0까지이고, 2.0.0은 Unreal 없이 도는 검사만 통과한 상태입니다. 자세한 범위는 [검증 상태](#검증-상태)에, 버전별 변경은 [CHANGELOG.md](CHANGELOG.md)에 적었습니다.
 
 ## 무엇을 하는가
 
@@ -36,7 +36,7 @@ GUI는 선택·편집·확인·결과 표시를, MCP 어댑터는 JSON schema·�
 ### 설치
 
 1. UE 5.8 Win64 Editor가 필요합니다. MCP를 쓰려면 Python 3.11 이상도 필요합니다.
-2. `Unreal_CubeShot`이나 `Unreal_FBX_Exporter` 폴더를 프로젝트의 `Plugins` 아래에 복사합니다. 이 저장소를 통째로 두고 쓰려면 저장소 폴더를 `.uproject`의 `AdditionalPluginDirectories`에 등록합니다.
+2. `Unreal_CubeShot`이나 `Unreal_FBX_Exporter` 폴더를 프로젝트의 `Plugins` 아래에 복사합니다. 플러그인은 `.uplugin`으로 찾으므로 폴더 이름은 바꿔도 됩니다(플러그인 문서의 예시 경로는 `Plugins/Unreal_CubeShot`, `Plugins/FBX_Exporter`). 이 저장소를 통째로 두고 쓰려면 저장소 폴더를 `.uproject`의 `AdditionalPluginDirectories`에 등록합니다.
 3. Editor 타깃을 빌드합니다. 엔진의 `ModelContextProtocol` 플러그인은 `.uplugin` 의존성으로 함께 켜집니다.
 4. Editor의 `Tools` 메뉴에서 `CubeShot` 또는 `FBX Exporter` 탭을 엽니다.
 

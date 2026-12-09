@@ -68,9 +68,8 @@ PNG는 프로젝트의 `Saved/CubeShot/MCPExports`에 저장합니다.
 | --- | --- |
 | Editor Default | 1024, Perspective, Transparent, Auto Fit, PNG 자동 저장 끔 |
 | Item Icon | 512, Orthographic, Transparent, Auto Fit, PNG Front, trim=true, padding=8, rotation=0 |
-| 기존 MCP 기본값 | 512, Orthographic, Transparent, Auto Fit, PNG 자동 저장 끔 |
 
-사용자 프리셋은 `Saved/CubeShot/Profiles`에 저장합니다.
+사용자 프리셋은 `Saved/CubeShot/Profiles`에 저장합니다. 프리셋을 지정하지 않은 MCP 요청은 512, Orthographic, Transparent, Auto Fit, PNG 자동 저장 끔을 씁니다. 이것은 프리셋이 아니라 API 기본값입니다.
 
 ### 미리보기와 입력
 
