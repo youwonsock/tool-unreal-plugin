@@ -1,33 +1,30 @@
 # FBX_Exporter
 
-Unreal Engine 5.8용 Editor 전용 플러그인입니다. Content Browser에서 선택한 Static Mesh를 FBX와 PBR 텍스처 세트로 내보내 Unity 등 외부 툴에서 후처리할 수 있게 합니다.
+Content Browser에서 고른 Static Mesh를 FBX와 PBR 텍스처 세트로 내보내는 Unreal Editor 플러그인입니다. Unity 같은 외부 툴에서 후처리할 수 있는 형태로 꺼내는 것이 목적입니다. UE 5.8 Win64 Editor용이며 버전은 2.0.0입니다(`FBX_Exporter.uplugin`의 `VersionName`). 버전별 변경은 [CHANGELOG](../CHANGELOG.md)에 있습니다.
 
-## 주요 기능
+## 무엇을 하는가
 
-- 여러 Static Mesh를 한 번에 내보냅니다.
-- 선택한 메시마다 별도의 폴더와 FBX 파일을 생성합니다.
-- 도킹 탭에서 `Base Color`, `Normal`, `Mask`, `Occlusion`, `Emission`, `Opacity/Opacity Mask`를 개별 선택할 수 있습니다. `Select All`/`Clear All`로 한 번에 변경할 수 있습니다.
-- 선택한 맵만 베이크·직접 재사용·FBX 연결·JSON에 기록합니다. 모든 맵을 해제하면 텍스처 참조가 없는 geometry-only FBX만 생성합니다.
-- `Embed selected textures in FBX`를 켜면 외부 PNG와 동일한 바이트를 FBX 미디어에 임베드합니다. 끄면 `Textures/...` 상대 경로로 연결합니다.
-- PBR 베이크 해상도 `512`, `1024`, `2048`, `4096`을 지원하며 기본값은 `2048`입니다.
-- 머티리얼에 직접 연결된 원본 Texture2D를 사용할 수 있는 경우 재사용할 수 있습니다.
-- 마지막 출력 폴더를 프로젝트 설정에 저장하고 다음 실행 때 다시 사용합니다.
-- FBX SDK 2020.2 후처리로 LOD0 polygon material index를 검증해 머티리얼과 텍스처를 연결합니다.
-- 기존 메시 폴더를 덮어쓸 때 사용자 파일을 포함한 폴더 전체가 교체됨을 안내하며, 오류가 발생하면 기존 폴더와 백업을 보존하도록 임시 스테이징을 사용합니다.
-- 플러그인 자체에 MCP 도구를 포함합니다. 다른 프로젝트의 `Plugins/FBX_Exporter`로 옮겨도 해당 프로젝트의 메시 검색·사전 검사·추출을 사용할 수 있습니다. Haven, CubeShot, 프로젝트별 Python 스크립트에 의존하지 않습니다.
+- 여러 Static Mesh를 한 번에 내보냅니다. 메시마다 폴더 하나와 FBX 파일 하나를 만듭니다.
+- `Base Color`, `Normal`, `Mask`, `Occlusion`, `Emission`, `Opacity/Opacity Mask` 맵을 골라서 내보냅니다. 고른 맵만 베이크하고 FBX에 연결하고 JSON에 기록합니다. 맵을 모두 끄면 텍스처 참조가 없는 FBX만(geometry-only) 만듭니다.
+- 베이크 해상도는 `512`, `1024`, `2048`, `4096`이며 기본값은 `2048`입니다.
+- 머티리얼에 직접 연결된 원본 Texture2D를 쓸 수 있으면 베이크하지 않고 그대로 재사용할 수 있습니다.
+- `Embed selected textures in FBX`를 켜면 외부 PNG와 같은 바이트를 FBX 안에 넣습니다. 끄면 `Textures/...` 상대 경로로 연결합니다.
+- FBX SDK 2020.2로 후처리해 LOD0의 polygon material index를 검증하고 머티리얼과 텍스처를 연결합니다.
+- 기존 메시 폴더를 덮어쓸 때는 폴더 전체가 교체된다는 것을 알리고, 임시 staging을 거쳐 실패하면 기존 폴더와 백업이 남도록 합니다.
+- 도킹 탭과 MCP 도구 7개가 같은 실행 서비스와 작업 큐를 씁니다. 플러그인 폴더만 다른 프로젝트에 옮겨도 그 프로젝트에서 메시 검색·사전 검사·추출을 쓸 수 있으며, 특정 작업 프로젝트나 CubeShot, 프로젝트별 Python 스크립트에 의존하지 않습니다.
 
-Unreal 에셋 자체는 수정하지 않습니다. Unity 머티리얼, Unity 메타데이터, 머티리얼 설정 파일은 생성하지 않으므로 외부 툴에서 직접 구성해야 합니다.
+Unreal 에셋은 수정하지 않습니다. Unity 머티리얼, Unity 메타데이터, 머티리얼 설정 파일은 만들지 않으므로 외부 툴에서 직접 구성해야 합니다.
 
-## 출력 결과
+### 출력 구조
 
-출력 루트 아래에 메시 이름별 폴더가 생성됩니다. 파일명에 사용할 수 없는 문자는 `_`로 바뀝니다. 슬롯명이 대소문자 무시 기준으로 충돌하면 `_Slot<index>`가 추가됩니다.
+출력 루트 아래에 메시 이름으로 폴더가 생깁니다. 파일명에 쓸 수 없는 문자는 `_`로 바뀌고, 슬롯 이름이 대소문자를 무시했을 때 겹치면 `_Slot<index>`가 붙습니다.
 
 ```text
 <출력 루트>/
 └─ <메시 이름>/
    ├─ <메시 이름>.fbx
-   ├─ <메시 이름>_Materials.json   # 하나 이상의 맵을 선택한 경우
-   └─ Textures/                    # 하나 이상의 맵을 선택한 경우
+   ├─ <메시 이름>_Materials.json   # 맵을 하나 이상 고른 경우
+   └─ Textures/                    # 맵을 하나 이상 고른 경우
       ├─ <머티리얼 슬롯>_BaseColor.png
       ├─ <머티리얼 슬롯>_Normal.png
       ├─ <머티리얼 슬롯>_Mask.png
@@ -36,11 +33,11 @@ Unreal 에셋 자체는 수정하지 않습니다. Unity 머티리얼, Unity 메
       └─ <머티리얼 슬롯>_Opacity.png
 ```
 
-메시가 Masked 블렌드 모드이면 마지막 파일 이름은 `OpacityMask.png`가 됩니다. `BaseColor`의 알파 채널에도 opacity 값이 기록됩니다.
+머티리얼이 Masked 블렌드 모드이면 마지막 파일은 `OpacityMask.png`가 됩니다.
 
-임베드를 켜면 PNG 파일 데이터가 FBX 내부에도 저장되며, 외부 `Textures` 폴더도 함께 생성됩니다. 외부 PNG는 임베드를 읽지 못하는 프로그램에서 사용하거나 직접 재연결·편집할 때 쓸 수 있습니다. 임베드를 끈 경우에는 FBX와 `Textures` 폴더를 함께 옮겨야 합니다. JSON은 맵·색 공간·재질 규칙을 기록하는 메타데이터이며, 일반적인 3D 프로그램이 자동으로 읽는 텍스처 연결 파일은 아닙니다. 실제 연결 정보는 FBX 안에 있습니다. 여기서 DCC(Digital Content Creation)는 Blender, Maya, 3ds Max 같은 3D 제작 프로그램을 뜻합니다.
+임베드를 켜도 외부 `Textures` 폴더는 함께 만듭니다. 임베드를 읽지 못하는 프로그램에서 쓰거나 직접 다시 연결·편집할 때 쓰기 위해서입니다. 임베드를 껐다면 FBX와 `Textures` 폴더를 함께 옮겨야 합니다. 실제 텍스처 연결 정보는 FBX 안에 있고, JSON은 맵·색 공간·재질 규칙을 적어 둔 메타데이터입니다. Blender, Maya, 3ds Max 같은 3D 제작 프로그램(DCC)이 자동으로 읽는 파일은 아닙니다.
 
-`Mask.png`의 채널은 다음과 같이 구성됩니다.
+`Mask.png`의 채널 구성:
 
 | 채널 | 값 |
 | --- | --- |
@@ -49,18 +46,30 @@ Unreal 에셋 자체는 수정하지 않습니다. Unity 머티리얼, Unity 메
 | B | `255` 고정값 |
 | A | `1 - Roughness`로 계산한 Smoothness |
 
-`Opacity`/`OpacityMask` PNG는 RGB와 A 모두 `1=불투명` 값입니다. `BaseColor`를 선택하면 standalone Opacity 맵을 선택하지 않아도 BaseColor 알파에 Opacity 또는 OpacityMask가 유지됩니다. Emission 베이크의 실제 스케일은 FBX `EmissiveFactor`, `UE_PBR_EmissionScale`, JSON의 `emissionScale`에 기록됩니다.
+`Opacity`/`OpacityMask` PNG는 RGB와 A 모두 `1=불투명`입니다. `BaseColor`를 고르면 Opacity 맵을 따로 고르지 않아도 BaseColor의 알파에 Opacity 또는 OpacityMask가 들어갑니다. Emission 베이크의 실제 스케일은 FBX의 `EmissiveFactor`와 `UE_PBR_EmissionScale`, JSON의 `emissionScale`에 기록합니다.
 
-## Material JSON (schemaVersion 1)
+### Material JSON (schemaVersion 1)
 
-맵을 하나 이상 선택하면 `<메시 이름>_Materials.json`을 생성합니다. 최상위에는 `sourceStaticMesh`, `fbxFile`, `bakeResolution`, `selectedMaps`, `texturesEmbedded`, `maskLayout`, `opacityConvention`, `materials`가 들어갑니다. 각 `materials` 항목은 `fbxMaterialIndex`, `sourceSlots[{slotIndex,slotName}]`, nullable `materialPath`, `blendMode`, `baseColorAlpha`, `emissionScale`, `maps[{map,file,colorSpace}]`를 기록합니다. DCC가 FBX 투명도 표준 속성을 다르게 해석할 때는 JSON의 `opacityConvention`과 FBX 머티리얼의 `UE_PBR_OpacityConvention`(`1=Opaque`)을 권위 정보로 사용하십시오.
+맵을 하나 이상 고르면 `<메시 이름>_Materials.json`을 만듭니다. 최상위에는 `sourceStaticMesh`, `fbxFile`, `bakeResolution`, `selectedMaps`, `texturesEmbedded`, `maskLayout`, `opacityConvention`, `materials`가 들어갑니다. `materials`의 각 항목은 `fbxMaterialIndex`, `sourceSlots[{slotIndex,slotName}]`, nullable `materialPath`, `blendMode`, `baseColorAlpha`, `emissionScale`, `maps[{map,file,colorSpace}]`를 기록합니다. DCC가 FBX의 투명도 표준 속성을 다르게 해석할 때는 JSON의 `opacityConvention`과 FBX 머티리얼의 `UE_PBR_OpacityConvention`(`1=Opaque`)을 기준으로 삼으세요.
 
-## 설치 및 프로젝트 연결
+### 텍스처와 FBX의 세부 규칙과 제한
 
-호환되는 UE 5.8 환경에서 플러그인 폴더 전체를 다음처럼 배치합니다. MCP를 제공하는 엔진의 `ModelContextProtocol` 플러그인이 필요하며, 의존성은 `FBX_Exporter.uplugin`에 선언되어 자동으로 함께 활성화됩니다. 이 엔진 플러그인과 C++ API가 없는 버전에서는 먼저 호환 작업이 필요합니다.
+- 메시에 유효한 LOD0 렌더 데이터가 있어야 합니다. 텍스처를 내보내려면 UV0와 렌더링이 되는 Editor가 필요하며, `-nullrhi`에서는 geometry-only만 됩니다.
+- 직접 재사용은 그 머티리얼 속성이 엔진에서 활성 상태일 때만 합니다. 예를 들어 기본 volumetric translucent 머티리얼의 Metallic/Roughness는 엔진 기본값으로 베이크하며, 비활성 입력에 연결된 원본 텍스처로 이 규칙을 건너뛰지 않습니다.
+- 직접 재사용하는 소스는 Texture2D의 SRGB/legacy gamma 설정을 반영해 RGBA32F 선형 데이터로 읽습니다. 리사이즈, 채널 선택, HDR 정규화를 마친 뒤 최종 PNG에서만 8-bit로 바꿉니다.
+- HDR Emission은 최대 RGB와 1 이상인 `emissionScale`로 정규화합니다. 되돌릴 때는 sRGB PNG의 RGB를 선형으로 decode한 뒤 scale을 곱합니다. 베이크 경로와 직접 재사용 경로 모두 FBX와 JSON에 scale을 기록합니다.
+- FBX는 바이너리 형식이고 LOD0과 Vertex Color를 포함합니다. Collision과 Source Mesh는 포함하지 않습니다. 빠졌거나 쓰이지 않는 머티리얼 슬롯은 경고로 알립니다.
+- Runtime Virtual Texture, Substrate Front Material, Custom HLSL은 경고를 낼 수 있으며, 외부 툴의 셰이더로 변환해 주지 않습니다.
+- 파일명은 Windows 예약 이름과 끝의 점·공백을 처리합니다. 대소문자를 정규화한 경로가 겹치면 배치를 거부합니다.
+
+## 사용법
+
+### 설치
+
+UE 5.8 환경에서 플러그인 폴더 전체를 다음처럼 둡니다. 엔진의 `ModelContextProtocol` 플러그인이 필요하며 `FBX_Exporter.uplugin`의 의존성으로 함께 켜집니다. 이 엔진 플러그인과 C++ API가 없는 엔진 버전에서는 호환 작업을 먼저 해야 합니다.
 
 ```text
-<다른 프로젝트>/Plugins/FBX_Exporter/
+<프로젝트>/Plugins/FBX_Exporter/
 ├─ FBX_Exporter.uplugin
 ├─ Source/
 ├─ Config/
@@ -68,111 +77,72 @@ Unreal 에셋 자체는 수정하지 않습니다. Unity 머티리얼, Unity 메
 └─ README.md
 ```
 
-프로젝트 파일을 생성하고 대상 엔진으로 Editor를 빌드한 뒤 플러그인을 활성화합니다. 다른 엔진 버전에서 생성한 `Binaries`/`Intermediate`를 그대로 사용하는 것은 지원하지 않습니다. 배포용 패키지는 해당 엔진의 `RunUAT BuildPlugin`으로 만들 수 있으며, `Config/FilterPlugin.ini`가 README와 MCP 명세·설치 도구·공통 런타임·CLI를 패키지에 포함합니다.
+프로젝트 파일을 생성하고 대상 엔진으로 Editor를 빌드한 뒤 플러그인을 켭니다. 다른 엔진 버전에서 만든 `Binaries`/`Intermediate`를 그대로 쓰는 것은 지원하지 않습니다. 배포용 패키지는 엔진의 `RunUAT BuildPlugin`으로 만들 수 있고, `Config/FilterPlugin.ini`가 README와 MCP 폴더를 패키지에 포함합니다.
 
-이 저장소의 Haven 프로젝트는 `.uproject`의 `AdditionalPluginDirectories: ["tool-unreal-plugin"]`로 현재 폴더를 참조합니다. 다른 프로젝트의 `Plugins` 아래에 직접 설치할 때는 이 설정이 필요 없습니다.
+저장소를 통째로 프로젝트 안에 두고 쓸 때는 `.uproject`에 `AdditionalPluginDirectories: ["tool-unreal-plugin"]`을 넣어 저장소 폴더를 참조합니다. `Plugins` 아래에 직접 복사했다면 이 설정은 필요 없습니다.
 
-## MCP 사용
+### 도킹 탭에서 내보내기
 
-MCP 도구 구현·등록·입력 검사는 이 플러그인 안에 있습니다. 통신 서버는 엔진의 `ModelContextProtocol`을 공유하므로 다른 플러그인을 복사할 필요가 없습니다. 여러 플러그인을 함께 설치하면 각자 자신의 이름으로 도구를 등록합니다. FBX 플러그인을 종료할 때는 해당 도구만 해제하고 공용 서버는 종료하지 않습니다.
+`Tools → FBX Exporter`로 탭을 엽니다. Content Browser의 `Export Static Meshes + Textures` 메뉴는 선택한 메시를 이 탭에 추가합니다.
 
-| 도구 | 기능 |
-| --- | --- |
-| `fbx_exporter_status` | 현재 프로젝트, 출력 기본 경로, 실행 가능 여부 확인 |
-| `fbx_exporter_find_meshes` | 메시 이름 검색 및 정확한 에셋 경로 반환 |
-| `fbx_exporter_preflight` | LOD0/UV0·출력 경로·덮어쓰기 필요 여부 검사; 파일 생성 없음 |
-| `fbx_exporter_job_start` | `request_id`와 `mesh_paths`로 FBX·선택 PNG·JSON 추출 접수 |
-| `fbx_exporter_job_status` / `fbx_exporter_job_control` | 조회·취소·복구 확인 |
-| `fbx_exporter_profiles` | 프리셋 조회·저장·삭제 |
+1. Content Browser 선택이나 드래그 앤 드롭으로 메시를 추가합니다. 같은 에셋 경로는 한 번만 들어갑니다. 행의 Up/Down/Remove로 순서를 바꾸고, 체크박스로 여러 대상을 골라 옵션을 한꺼번에 적용하거나 지웁니다.
+2. 프리셋 `PBR`(2048, 모든 맵, 직접 재사용 켬, 임베드 끔)이나 `Geometry Only`를 고릅니다. Geometry Only에서는 해상도와 텍스처 관련 옵션이 비활성화됩니다.
+3. 출력 루트, 맵, 임베드, 경로 레이아웃을 정합니다. 행의 `Edit options`를 누르면 같은 컨트롤로 그 대상만 편집합니다. `Preserve asset path`는 `/Game/A/SM_X.SM_X`를 `<출력 루트>/Game/A/SM_X`로 내보냅니다.
+4. `Inspect output plan`으로 모든 대상에 대해 만들어질 FBX·JSON·슬롯별 PNG 파일명, 교체될 폴더와 기존 파일, 경고와 충돌을 확인합니다. 모든 대상을 끝까지 검사한 뒤 오류를 모아 보여 줍니다.
+5. 기존 폴더를 교체할 때만 승인 체크박스를 켜고 `Queue export`를 누릅니다. 이 승인은 프리셋에 저장되지 않고 접수하면 꺼집니다.
+6. 결과에서 출력 폴더 열기, 경로 복사, 첫 PNG 미리보기, 결과 JSON 복사, 실패 재시도, 미실행 항목 실행을 할 수 있습니다. 기록을 골라 이전 작업도 봅니다. 재시도는 새 작업이며 덮어쓰기를 다시 확인합니다.
 
-새 프로젝트에서는 Editor를 닫고 `python Plugins/FBX_Exporter/MCP/setup_mcp.py`를 실행합니다. 활성 MCP 플러그인을 검색해 `unreal_tools` 연결을 구성하며 FBX 2.0만 설치하면 7개, CubeShot 2.0도 설치하면 15개 도구를 제공합니다. 기본 주소는 `http://127.0.0.1:8000/mcp`입니다. Editor 재시작 후 Codex의 프로젝트 MCP 설정을 다시 로드합니다. [MCP 설치·호출 안내](MCP/README.md)에 설정·백업·CLI와 요청 예제가 있습니다.
+탭을 닫아도 접수한 작업은 계속되고, 다시 열면 작업 기록과 결과가 보입니다.
 
-MCP 기본 출력은 **현재 프로젝트**의 `Saved/FBX_Exporter/Exports`입니다. `output_root`에 절대경로를 주면 변경할 수 있습니다. 해상도 기본값은 2048, 모든 맵 선택, 임베드 해제입니다. `maps: []`는 FBX만 생성합니다. 기존 메시 출력 폴더는 `overwrite: true`가 명시된 경우에만 사용자 파일까지 포함해 전체 교체됩니다. MCP는 확인창을 열지 않으며 결과의 `success`, `files`, `warnings`, `errors`를 반환합니다.
+행별 옵션이 어떻게 적용되는지, 프리셋 파일과 탭 상태가 어떻게 보관되는지는 CubeShot과 같습니다. [루트 README의 공통 동작](../README.md#두-플러그인에-공통인-동작)에 적었습니다. 아래는 이 플러그인에만 해당하는 내용입니다.
 
-## 도킹 탭과 작업 흐름
+- **출력 루트**: 탭의 기본 출력 루트는 프로젝트 설정에 저장된 값, 없으면 `<프로젝트>/Exports/StaticMeshTextures`입니다. 마지막으로 쓴 출력 폴더를 프로젝트 설정에 저장해 다음에 다시 씁니다. MCP의 기본값 `Saved/FBX_Exporter/Exports`와는 다릅니다. 프리셋을 적용해도 지금 편집 중인 범위의 출력 루트는 바뀌지 않습니다.
+- **프리셋**: 사용자 프리셋은 `Saved/FBX_Exporter/Profiles`에 저장합니다. 고른 사용자 프리셋이 지워지면 새로고침이나 탭 재개방 때 선택만 PBR로 돌아가고, 편집한 옵션과 출력 경로는 남습니다.
+- **고급 JSON**: 접혀 있는 Advanced 영역의 JSON은 현재 행의 **부분 수정**입니다. `{"maps":[]}`는 해상도와 출력 경로는 두고 맵만 끕니다. `{}`는 아무것도 바꾸지 않으며, 기본값으로 돌아가려면 `Reset to defaults`를 씁니다. 잘못된 JSON 원문은 고치거나 덮어쓸 때까지 남고, 포커스를 옮기거나 다른 컨트롤을 만져도 오류를 숨기지 않습니다.
+- **맵 선택과 초안**: 출력 경로나 JSON이 잘못된 상태에서도 맵을 켜고 끈 것은 현재 초안에 쌓입니다. 경로만 고치면 쌓아 둔 맵 선택이 그대로 적용되고, 먼저 입력한 유효한 JSON이 나중의 맵 선택을 되돌리지 않습니다.
+- **검사 결과의 유효성**: 대상이나 옵션을 바꾸면 출력 계획의 요약과 상세가 함께 "다시 검사 필요"로 바뀝니다. 초기화, 프리셋, 일괄 적용으로 값을 덮어쓴 범위의 입력 오류만 사라집니다.
+- **결과 JSON 복사**: `Copy result JSON`은 지금 보고 있는 이력의 결과를 그대로 복사하고, 작업 이력이 없으면 빈 문자열을 복사합니다.
 
-`Tools → FBX Exporter`에서 독립 도킹 탭을 엽니다. Content Browser의 기존 `Export Static Meshes + Textures` 메뉴는 선택 메시를 이 탭에 추가합니다. 탭을 닫아도 접수한 작업은 계속되며 다시 열면 서비스의 작업 기록과 결과를 표시합니다.
+### 단계 실행과 취소
 
-1. Content Browser 선택 또는 다중 드래그 앤 드롭으로 메시를 추가합니다. 정확한 에셋 경로로 중복을 제거하고 행의 Up/Down/Remove로 순서를 변경합니다. 행 체크박스로 여러 대상을 선택하고 전역 옵션을 선택 대상에 적용하거나 선택 대상만 제거할 수 있습니다. 중복 추가는 선택과 순서를 유지합니다.
-2. `PBR`(2048, 모든 맵, 직접 재사용 켬, 임베드 끔) 또는 `Geometry Only`를 선택합니다. geometry-only에서는 해상도와 텍스처 관련 옵션이 비활성화됩니다.
-3. 출력 루트, 맵, 임베드와 경로 레이아웃을 정합니다. 행의 `Edit options`를 선택하면 같은 옵션 컨트롤에서 그 대상만 편집합니다. JSON override는 접힌 Advanced 영역에서 사용할 수 있습니다. `Preserve asset path`는 `/Game/A/SM_X.SM_X`를 `<출력 루트>/Game/A/SM_X`로 매핑합니다.
-4. `Inspect output plan`에서 모든 대상의 구체적인 FBX·metadata·슬롯 PNG 파일명, 교체될 전체 폴더와 기존 파일, 경고와 충돌을 확인합니다. 파일 상세는 접힌 스크롤 영역에 표시합니다. 실행 전 검사는 모든 대상을 처리한 뒤 오류를 모아 표시합니다. 검사 결과는 실행 결과와 별도로 유지됩니다.
-5. 기존 폴더를 교체할 때만 승인 체크박스를 선택하고 `Queue export`를 누릅니다. 이 승인은 프리셋에 저장하지 않으며 접수 후 해제됩니다.
-6. 결과에서 출력 열기, 경로 복사, 첫 PNG 미리보기, 결과 JSON 복사, 실패 재시도와 미실행 항목 실행을 사용할 수 있습니다. 기록 선택에서 이전 작업을 열 수 있으며 기본 결과 영역에 대상 상태·파일·경고·오류를 표시합니다. 재시도는 새 작업이며 덮어쓰기를 다시 확인합니다.
+작업은 검사 → geometry → 슬롯·맵 의존 그룹 → 파일 구성 → 검증 → 게시 → 정리 순서로 실행하고, 단계 사이마다 Editor에 tick을 양보합니다. 한 번에 FBX 작업 하나만 실행합니다.
 
-UI의 출력 루트 기본값은 기존 프로젝트 설정 또는 `<프로젝트>/Exports/StaticMeshTextures`입니다. MCP 기본값 `Saved/FBX_Exporter/Exports`와 구분되며 UI가 자신의 경로를 서비스에 명시적으로 전달합니다.
+UObject 접근, 렌더링, FBX SDK 호출은 게임 스레드에서 합니다. PNG 쓰기는 소유권을 넘긴 픽셀과 경로만 작업 스레드로 보냅니다. PNG를 저장하면 픽셀 버퍼를 바로 해제해 모든 슬롯·맵의 float 버퍼가 쌓이지 않게 합니다. GPU 베이크와 FBX SDK 호출이 도는 동안에는 응답과 취소 처리가 늦어질 수 있습니다.
 
-프로젝트별 사용자 프리셋은 `Saved/FBX_Exporter/Profiles`에 JSON으로 저장합니다. 기본 프리셋은 변경할 수 없습니다. 새 ID·표시 이름으로 저장하거나 사용자 프리셋을 삭제하고, JSON 파일 대화상자로 가져오기/내보내기를 지원합니다. 같은 사용자 ID를 저장하거나 가져올 때 교체 승인을 확인합니다. 출력 덮어쓰기 승인은 저장하지 않습니다. 선택한 사용자 프리셋이 삭제되면 새로고침·탭 재개방 시 선택 ID만 PBR로 돌아가며 편집한 옵션과 출력 경로는 유지합니다.
+- **취소**: `Request cancel`은 안전한 단계 경계에서 적용합니다. 게시를 시작한 메시의 출력은 끝까지 마칩니다. 마지막 메시가 이미 끝났다면 취소를 요청했어도 작업이 성공으로 끝날 수 있습니다.
+- **실패**: 첫 실패가 나면 그 뒤 대상은 `skipped`로 처리합니다.
+- **PIE/SIE**: 플레이가 시작되면 다음 안전한 경계에서 중단합니다.
+- **소스 변경**: 에셋 경로와 옵션은 접수 시점 값으로 고정합니다. 메시, 머티리얼, 사용 텍스처를 실행 중에 강하게 참조하고, 바뀐 것을 감지하면 게시 전에 `source_changed`로 실패합니다.
+- **Editor 재시작**: 끝나지 않은 작업은 `interrupted`로 표시하고 다시 실행하지 않습니다. 작업 기록은 `Saved/FBX_Exporter/Jobs`에 있습니다.
 
-프리셋 저장·읽기·가져오기는 동일한 메타데이터·옵션 검증을 사용합니다. 공백만 있는 표시 이름은 거부하며 저장 실패 시 편집 중인 옵션을 유지합니다. 같은 ID의 파일이 손상되었거나 지원하지 않는 형식이어도 교체 승인이 필요합니다. GUI는 확인창을 표시하고 MCP 저장은 `overwrite=true`를 요구하며, 거절하면 기존 파일을 보존합니다.
+### 출력 보호와 복구
 
-## 단계 실행과 취소
+기존 폴더를 통째로 교체할 때는 새 staging을 만든 뒤 journal에 원본·staging·backup 경로와 파일 목록을 적습니다. 기존 파일을 옮기고 새 파일을 게시한 다음, 새 파일의 바이트를 모두 staging과 비교하고 commit을 기록합니다.
 
-작업은 검사 → geometry → 슬롯/맵 의존 그룹 → 파일 구성 → 검증 → 게시 → 정리로 실행합니다. 각 단계 사이에 Editor tick을 양보하며 PNG 쓰기는 소유권이 분리된 픽셀과 경로만 작업 스레드로 넘깁니다. UObject·렌더링·FBX 호출은 게임 스레드에 유지하며 동시에 하나의 FBX 작업만 실행합니다. 준비된 PNG를 저장한 뒤 픽셀 버퍼를 해제해 전체 슬롯·맵의 float 버퍼가 누적되지 않게 합니다.
+- commit 전에 실패하면 백업으로 복원을 시도합니다. 복원도 실패하면 staging·backup·journal을 남기고 그 출력 위치를 다시 쓰지 못하게 막습니다.
+- commit 뒤에 백업 정리가 실패하면 작업은 성공으로 두고 경고를 따로 냅니다. 새 출력은 그대로 두며, 일부가 지워진 백업으로 되돌리지 않습니다.
+- 게시 도중 강제 종료됐다면 재시작 뒤 "복구 필요" 상태로 남습니다. 남은 파일을 확인한 뒤 `Acknowledge inspected recovery`나 MCP의 `fbx_exporter_job_control`(`acknowledge_recovery`)로 차단을 풉니다. 이 동작은 파일을 되돌리거나 지우지 않습니다.
 
-GPU 베이크와 FBX SDK 호출은 게임 스레드에서 수행되며 그 호출 내부에서는 응답과 취소 처리가 지연될 수 있습니다. `Request cancel`은 안전한 경계에 적용합니다. 게시를 시작한 현재 메시의 출력은 마무리하며 마지막 메시가 완료됐다면 취소 요청 이후에도 작업이 성공할 수 있습니다. 첫 실패는 후속 대상을 `skipped`로 처리합니다. PIE/SIE가 시작되면 다음 안전한 경계에서 중단합니다.
+복구 journal은 `Saved/FBX_Exporter/Recovery`에 저장합니다. 실제 백업은 출력 루트의 staging 옆 `_Previous` 디렉터리에 남습니다. 자동으로 지워 주지 않으니 경고와 결과에 나온 경로를 직접 확인하세요. journal 파일을 지우거나 되돌리면 열려 있는 이력의 누락 표시, 경고, 복사용 JSON에 반영됩니다. 이 표시는 저장된 작업 기록과 실행 옵션을 바꾸지 않습니다.
 
-에셋 경로와 해석된 옵션은 접수 시 고정합니다. 메시·머티리얼·사용 텍스처는 실행 중 강하게 참조하고 변경 감지 시 게시 전 `source_changed`로 실패합니다. Editor 재시작 후 미완료 작업은 `interrupted`로 표시하고 자동으로 재실행하지 않습니다. 작업 기록은 `Saved/FBX_Exporter/Jobs`입니다.
+### MCP
 
-## 출력 보호와 복구
+도구 구현·등록·입력 검사는 이 플러그인 안에 있고, 통신 서버는 엔진의 `ModelContextProtocol`을 함께 씁니다. 여러 플러그인을 같이 설치하면 각자 자기 이름으로 도구를 등록하며, 이 플러그인이 내려갈 때는 자기 도구만 해제하고 공용 서버는 끄지 않습니다.
 
-기존 폴더 전체를 교체할 때는 신규 staging을 만든 뒤 journal에 원본·staging·backup 경로와 파일 목록을 기록합니다. 기존 파일 이동과 신규 파일 게시 후 모든 신규 바이트를 staging과 비교하고 commit을 기록합니다.
+MCP의 기본 출력 위치는 **현재 프로젝트**의 `Saved/FBX_Exporter/Exports`이고 `output_root`에 절대경로를 주면 바꿀 수 있습니다. 기존 메시 출력 폴더는 `overwrite: true`를 명시했을 때만 사용자 파일까지 포함해 통째로 교체합니다. MCP는 확인창을 띄우지 않습니다.
 
-- commit 이전 실패는 완전한 백업으로 복원을 시도합니다. 복원 실패는 staging·backup·journal을 보존하고 해당 출력의 재사용을 차단합니다.
-- commit 이후 백업 정리에 실패하면 성공과 별도 경고로 처리하고 신규 출력을 보존합니다. 일부 삭제된 백업으로 되돌리지 않습니다.
-- 강제 종료 중 게시가 미완료라면 재시작 후 복구 필요 상태로 유지됩니다. 남은 파일을 확인한 뒤 `Acknowledge inspected recovery` 또는 `fbx_exporter_job_control`의 `acknowledge_recovery`로 해당 작업의 출력 차단을 해제합니다. 이 동작은 파일을 복원·삭제하지 않습니다.
+도구 목록, 설치 명령, 요청 예제는 [MCP/README.md](MCP/README.md)에 있습니다.
 
-복구 journal은 `Saved/FBX_Exporter/Recovery`에 저장됩니다. 실제 백업은 출력 루트의 고유 staging 옆 `_Previous` 디렉터리에 유지됩니다. 경고·결과의 경로를 확인하고 자동 삭제를 기대하지 마십시오.
+## 검증 상태
 
-## 텍스처와 FBX 동작
+FBX_Exporter의 검증 상태는 저장소 전체와 같으며, 무엇을 실행했고 무엇을 실행하지 못했는지는 [루트 README의 검증 상태](../README.md#검증-상태) 한 곳에 적었습니다. 아래는 이 플러그인에 들어 있는 Automation 테스트(`FBX_Exporter.Editor`)가 무엇을 검사하도록 작성됐는지에 대한 설명이며, 실행 결과가 아닙니다. 기능 설명을 검증 결과로 읽지 마세요.
 
-- 메시의 유효한 LOD0 렌더 데이터가 필요하며 텍스처에는 UV0와 렌더링 가능한 Editor가 필요합니다. `-nullrhi`에서는 geometry-only만 허용합니다.
-- 직접 재사용은 해당 머티리얼 속성이 엔진에서 활성 상태일 때만 허용합니다. 예를 들어 기본 volumetric translucent 머티리얼의 Metallic/Roughness는 엔진 기본값으로 베이크되며, 비활성 입력에 연결된 원본 텍스처가 이 규칙을 우회하지 않습니다. 활성 직접 재사용 소스는 Texture2D의 SRGB/legacy gamma 설정을 반영해 RGBA32F 선형 데이터로 읽습니다. 리사이즈·채널 선택과 HDR normalization 이후 최종 PNG에서만 8-bit로 변환합니다.
-- 직접 HDR Emission도 최대 RGB와 1 이상인 `emissionScale`로 정규화합니다. 복원은 sRGB PNG의 RGB를 선형으로 decode한 뒤 scale을 곱합니다. 베이크와 직접 경로 모두 FBX/JSON에 scale을 기록합니다.
-- FBX는 바이너리 형식, LOD0, Vertex Color를 포함하며 Collision/Source Mesh는 포함하지 않습니다. 누락·미사용 머티리얼 슬롯은 경고를 반환합니다.
-- Runtime Virtual Texture, Substrate Front Material, Custom HLSL은 경고를 반환할 수 있으며 외부 툴의 원본 셰이더로 변환하지 않습니다.
-- 파일명은 Windows 예약 이름과 끝의 dot/space를 처리합니다. 정규화된 대소문자 경로가 겹치면 배치를 거부합니다.
+- 단위 수준: 파일명, Mask 채널, 맵 의존성, 현재 출력 설정 조회, 게시 복원, 부분 백업 삭제 뒤 commit 보존, 복원 실패 시 journal 차단과 해제, sRGB ramp와 float HDR 소스, 비활성 속성의 직접 재사용 거부, MCP 등록과 스키마, 엔진 Cube의 geometry 출력, 덮어쓰기 보호.
+- 공통 작업 런타임: 접수 멱등성, 취소, 중단 복구, 프리셋, 단계 실행 계약.
+- UI 상태: 다중 선택, 중복 추가 때 선택·순서 유지, 선택 대상의 옵션 스냅샷, 선택 제거 뒤 순서. MCP를 등록 해제했다 다시 등록했을 때 이전 요청이 `EDITOR_INTERRUPTED`로 한 번만 끝나는지도 봅니다.
+- `Integration.GPUAndEmbeddedRoundTrip`: 임시로 만든 두 슬롯 메시로 실제 GPU 베이크, Normal/Opacity/Mask/HDR 픽셀, 선택 맵, FBX SDK 재import, 임베드 PNG 바이트, 4096 처리를 검사하고 메모리 수치를 기록합니다.
+- `Integration.WorkspaceScreenshots`: 테스트가 소유한 창에 실제 탭을 띄워 두 화면 크기의 PNG를 저장하고 최소 내용 크기를 검사합니다. 사용자의 Editor 창 크기는 바꾸지 않습니다.
+- `Integration.SourceChanged`: Editor 프레임마다 실제 단계 runner를 진행시키다가 geometry 이후에 머티리얼 의존성을 바꿔 `source_changed`와 게시 차단을 검사합니다.
+- `Integration.GuardedPublishingCrash`: 일반 실행에서는 꺼져 있습니다. 전용 fixture 프로젝트와 두 개의 명시적 플래그가 있을 때만, 원본의 첫 파일을 백업으로 옮긴 직후 journal과 checkpoint를 저장하고 종료 코드 86으로 프로세스를 끝냅니다. 재시작 뒤의 차단과 복구 승인은 외부에서 따로 확인하는 절차입니다.
 
-## 검증
-
-`FBX_Exporter.Editor` Automation Tests는 파일명·Mask·맵 의존성·현재 출력 설정 조회·게시 복원·부분 백업 삭제 후 commit 보존·복원 실패 journal 차단/해제·sRGB ramp와 float HDR source·비활성 속성의 직접 재사용 거부·MCP 등록/스키마·엔진 Cube geometry 출력·덮어쓰기 보호를 검증합니다. 공통 작업 런타임 테스트는 접수 멱등성·취소·중단 복구·프리셋과 단계 실행 계약을 검증합니다. UI 상태 검증은 다중 선택·중복 유지·선택 대상 옵션 스냅샷·선택 제거 순서를 검증하며, 지연 MCP 등록 세대 검증은 unregister/re-register 이후 이전 요청이 EDITOR_INTERRUPTED로 한 번만 완료되는지 확인합니다. `Integration.GPUAndEmbeddedRoundTrip`은 임시 두 슬롯 메시에서 실제 GPU·Normal/Opacity/Mask/HDR 픽셀·선택 맵·FBX SDK 재import·임베드 PNG 바이트와 4096 처리를 검증하고 메모리 수치를 기록합니다. `Integration.WorkspaceScreenshots`는 실제 작업 공간을 사용하는 테스트 소유 창에서 두 화면 크기의 내용 PNG를 저장하며 최소 내용 크기를 검증합니다. 사용자 Editor 창의 크기를 바꾸지 않습니다.
-
-Session Frontend의 Automation Tests에서 이 접두사를 실행할 수 있습니다. 렌더링 테스트와 GPU 베이크, 재import·임베드, 실제 독립 패키지 검증은 별도 테스트 프로젝트에서 수행하며, 수행 결과는 프로젝트 검증 기록에 남깁니다. 기능 설명 자체를 검증 실행 결과로 간주하지 않습니다.
-
-`Integration.SourceChanged`는 Editor 프레임마다 실제 단계 runner를 전진시키고 geometry 이후 머티리얼 의존성을 변경하여 `source_changed`와 게시 차단을 검증합니다. `Integration.GuardedPublishingCrash`는 일반 테스트 실행에서 비활성입니다. 실제 프로세스 중단 검증은 별도 소유 fixture 프로젝트와 두 명시적 테스트 플래그가 있을 때만 원본 첫 파일을 백업으로 옮긴 직후 journal/checkpoint를 저장하고 종료 코드 86으로 프로세스를 중단합니다. 재시작 시 차단과 파일을 바꾸지 않는 명시적 복구 승인을 외부 검증으로 확인합니다.
-
-## 1.2 공통 서비스
-
-GUI와 MCP가 동일한 옵션 정규화·전체 배치 계획·출력 예약 검사를 사용하며 실행기는 기존 작업 큐를 공유합니다. 단일·비동기 MCP 호출도 원래 오류 코드를 전달합니다. MaterialBaking의 기존 linear 모드를 베이크 종료 후 복원하며 HDR 모드를 변경하지 않습니다. Material JSON 및 FBX 연결 규칙은 유지합니다.
-
-
-## 공통 옵션 적용 규칙과 workspace
-
-대상별 옵션은 독립적으로 보관합니다. `Edit defaults for new targets`에서 설정한 기본 옵션은 **이후 추가하는 대상에만** 복사됩니다. 기존 행을 선택하거나 편집 화면을 여는 동작은 옵션을 변경하지 않습니다.
-
-- 행을 편집하면 해당 행만 변경합니다. 프리셋도 현재 편집 범위인 기본 옵션 또는 해당 행에만 적용합니다.
-- `Apply current options to selected/checked rows`는 현재 편집 값을 체크한 행들에 복사합니다. 체크 선택과 편집·미리보기 대상은 별개이며, 실행은 전체 목록의 순서를 따릅니다.
-- 행의 `Reset` 또는 `Reset to defaults`는 현재 기본 옵션을 명시적으로 복사합니다. 기본 옵션을 바꿨다는 이유로 기존 행이 바뀌지 않습니다.
-- 검사·실행·일괄 적용·프리셋 저장 전에 필요한 입력을 확정합니다. 잘못된 입력을 마지막 유효 값으로 조용히 대체하지 않습니다.
-- 기본 옵션에 오류가 있으면 새 대상 추가·기본값 복사를 차단하지만, 이미 유효하게 구성한 행은 실행할 수 있습니다. 대상 행에 오류가 있으면 전체 접수를 거부합니다.
-- 프리셋이 삭제돼도 이미 복사된 옵션은 유지합니다. 재시도는 작업 기록의 원래 옵션을 사용하며 덮어쓰기를 다시 승인해야 합니다.
-
-Workspace는 플러그인 모듈이 현재 Editor 세션 동안 소유합니다. 탭을 닫았다 열면 대상·옵션·편집 범위·이력 선택을 복원합니다. Editor를 재시작하면 미실행 workspace는 초기화하며, 기존 작업 기록과 저장한 사용자 프리셋은 그대로 유지합니다. UI의 미리보기·타이머·작업 관찰 연결은 탭 종료 시 정리합니다.
-
-고급 JSON은 현재 행의 **부분 수정**입니다. 예를 들어 `{"maps":[]}`는 해상도·출력 경로를 유지하고 맵만 해제합니다. `{}`는 기존 값을 유지하며 기본값 복귀는 `Reset to defaults`를 사용합니다. 잘못된 JSON 원문은 수정하거나 명시적으로 덮어쓸 때까지 보존하고, 포커스를 옮기거나 다른 컨트롤을 조작해도 오류를 숨기지 않습니다. FBX 프리셋 적용 시 현재 편집 범위의 출력 루트는 유지합니다.
-
-초기화·프리셋·일괄 적용으로 복구한 범위의 입력 오류는 해제하고, 다른 범위의 오류는 유지합니다. 대상이나 옵션을 바꾸면 출력 계획의 요약과 상세 본문을 함께 재검사 필요로 표시합니다. 프리셋 저장·삭제·가져오기·내보내기는 controller가 수행하며 Slate는 확인창과 파일 대화상자를 표시합니다.
-
-잘못된 출력 경로나 JSON 초안이 남아 있어도 맵의 연속 선택·해제는 현재 초안에 누적합니다. 출력 경로만 수정해도 누적한 맵 선택을 유지하며, 먼저 입력한 유효한 JSON이 나중 맵 선택을 되돌리지 않습니다. 잘못된 JSON 원문과 오류는 별도로 수정할 때까지 보존합니다. `Copy result JSON`은 현재 이력의 캐시를 그대로 복사하고, 작업 이력이 없으면 빈 문자열을 복사합니다.
-
-현재 변경의 검증 범위와 Unreal 후속 확인 항목은 [workspace 검증 기록](../MCP/WORKSPACE_VALIDATION.md)에 있습니다.
-
-복구 진단 재조회와 진단 이력 페이지 전환은 controller 명령 하나로 처리합니다. 행의 수정 표시 `*`는 옵션 변경·초기화 후 기존 위젯에서 갱신합니다. 결과는 작업 ID와 작업 revision으로 최대 20개를 캐시하며, 다른 작업이 진행해도 선택한 과거 결과를 다시 조회·직렬화하지 않습니다. 명시적인 새로고침과 탭 재개방은 상태를 다시 확인합니다.
-
-복구 journal의 존재 여부는 이력 갱신 때 별도로 확인합니다. 파일을 삭제하거나 복원하면 작업 revision이 같아도 해당 결과의 누락 표시·경고·복사 JSON을 다시 만듭니다. 상태가 같으면 기존 결과 캐시를 유지하며, 다른 작업을 선택했다 돌아올 때도 파일 상태를 확인합니다. 이 표시는 저장된 작업 기록과 실행 옵션을 변경하지 않습니다.
-
-작업 서비스가 재생성되면 주소·revision이 같아도 인스턴스 세대로 구분해 캐시와 표시 작업 pin을 새로 연결합니다. 갱신 전에 탭이나 모듈을 닫아도 이전 세대의 pin 해제가 새 서비스의 다른 관찰자 pin을 감소시키지 않습니다. 이 세대 번호는 작업 기록이나 MCP 응답에 저장하지 않습니다.
-
-## 2.0 레거시 제거
-
-MCP 검사와 접수는 `mesh_paths`, `options`, `overrides` 형식입니다. 이전 프로젝트 설정에서 출력 경로를 가져오지 않으며 현재 `/Script/FBX_Exporter.FBX_ExporterSettings`만 읽습니다. 구형 단일 추출 호출과 Python·설정·기록 변환 경로를 제거했습니다. 이전 완료 기록은 자동 보정하지 않고 미지원 형식이면 원본을 보존한 진단으로 표시합니다. 현재 Editor 빌드와 실제 출력 검증은 아직 실행하지 않았습니다.
+테스트는 Session Frontend의 Automation Tests에서 `FBX_Exporter.Editor` 접두사로 실행합니다. 렌더링이 필요한 테스트(GPU 베이크, 재import, 임베드)와 독립 패키지 확인은 별도 테스트 프로젝트에서 하도록 돼 있습니다. `1168a18`부터 추가한 workspace·프리셋·복구 캐시 테스트와 Editor에서 이어서 확인할 항목은 [WORKSPACE_VALIDATION.md](../MCP/WORKSPACE_VALIDATION.md)에 있습니다.
