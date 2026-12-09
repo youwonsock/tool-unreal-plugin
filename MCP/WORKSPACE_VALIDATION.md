@@ -3,7 +3,7 @@
 기준 저장소: `tool-unreal-plugin`, 시작 커밋 `64f7def`.
 이 기록은 현재 workspace 변경에 대한 검증입니다. [기존 검증 기록](VALIDATION.md)의 2026-10-16 Win64 실행 결과를 현재 코드의 실행 결과로 승계하지 않습니다.
 
-아래 workspace 분리 기록은 `1168a18`까지의 변경입니다. 이후 사용자 요청으로 구형 MCP·설정·기록 호환도 제거했으며, 현재 API 2.0의 변경과 검증 범위는 문서 끝의 별도 항목에 기록합니다. 아래의 API 유지 설명과 Python 68개 결과는 workspace 분리 당시 기준입니다.
+아래 workspace 분리 기록은 `1168a18`까지의 변경입니다. 이후 구형 MCP·설정·기록 호환도 제거했으며, 현재 API 2.0의 변경과 검증 범위는 문서 끝의 별도 항목에 기록합니다. 아래의 API 유지 설명과 Python 68개 결과는 workspace 분리 당시 기준입니다.
 
 ## 변경 내용
 
@@ -89,7 +89,7 @@ Unreal이 설치되어 있지 않아 Editor 타깃 빌드와 아래 Automation �
 
 ## API 2.0 레거시 제거 — 2026-10-24
 
-사용자가 구형 MCP 호출·설정 업그레이드·기록 호환까지 제거하는 범위를 선택했습니다. 기준 커밋은 `1168a18`이며, 현재 촬영·추출 실행기와 workspace controller는 유지합니다.
+구형 MCP 호출·설정 업그레이드·기록 호환까지 제거하기로 범위를 정했습니다. 기준 커밋은 `1168a18`이며, 현재 촬영·추출 실행기와 workspace controller는 유지합니다.
 
 - `cubeshot_generate`, `fbx_exporter_export`와 완료까지 대기하던 비동기 어댑터·완료 콜백 저장소를 제거했습니다. 촬영·추출은 `job_start`/`job_status`/`job_control`을 사용합니다. 내부 C++의 unattended 출력 경로는 현재 네이티브 출력 검사에도 사용하므로 유지합니다.
 - preflight는 `mesh_paths`·`options`·`profile_id`·`overrides` 형태의 배치 요청만 받습니다. 한 대상도 배열로 전달하며 단일 결과를 최상위로 펼치지 않습니다. 구형 `mesh_path` 및 최상위 옵션 입력은 거부합니다.

@@ -86,7 +86,7 @@ bool FFBXExporterMcpPortableExportTest::RunTest(const FString& Parameters)
 		return true;
 	}
 	// Engine content is the only fixture dependency: this must also run in a
-	// fresh project with only FBX_Exporter installed, without Haven or CubeShot.
+	// fresh project with only FBX_Exporter installed, without CubeShot or any project content.
 	const TStrongObjectPtr<UStaticMesh> Cube(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
 	if (!TestTrue(TEXT("Engine cube available"), Cube.IsValid())) return false;
 	IModelContextProtocolModule& Module = IModelContextProtocolModule::GetChecked();
