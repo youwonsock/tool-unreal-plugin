@@ -5,7 +5,7 @@
   "FriendlyName": "CubeShot",
   "Description": "Captures six directional texture views of a static mesh from the Unreal Editor.",
   "Category": "Tools",
-  "CreatedBy": "Haven",
+  "CreatedBy": "youwonsock",
   "CanContainContent": false,
   "IsBetaVersion": true,
   "EnabledByDefault": true,
